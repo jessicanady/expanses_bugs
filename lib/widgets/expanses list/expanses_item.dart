@@ -4,9 +4,18 @@ import 'package:intl/intl.dart';
 
 final formatter = DateFormat.yMd();
 
-class expansesItem extends StatelessWidget {
-  const expansesItem({super.key, required this.expanses});
+const categoryIcons = {
+  Category.food: Icons.lunch_dining,
+  Category.travel: Icons.flight_takeoff,
+  Category.leisure: Icons.movie,
+  Category.work: Icons.work,
+};
+
+class ExpansesItem extends StatelessWidget {
+  const ExpansesItem({super.key, required this.expanses});
+
   final Expansesmodel expanses;
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -18,12 +27,13 @@ class expansesItem extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                color:
+                    Theme.of(context).colorScheme.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
-              // 🐞 BUG: alawys icon money 
+              // ✅ FIXED: icon depends on category
               child: Icon(
-                Icons.money,
+                categoryIcons[expanses.category],
                 color: Theme.of(context).colorScheme.primary,
               ),
             ),

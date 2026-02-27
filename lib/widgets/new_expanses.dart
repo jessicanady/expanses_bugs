@@ -4,6 +4,7 @@ import 'package:expenses_app/Models/expanses.dart';
 
 class NewExpanses extends StatefulWidget {
   const NewExpanses({super.key, required this.onAddExpanses});
+
   final void Function(Expansesmodel) onAddExpanses;
 
   @override
@@ -31,11 +32,14 @@ class _NewExpansesState extends State<NewExpanses> {
       padding: const EdgeInsets.all(8.0),
       child: Column(
         children: [
+          // Title
           TextField(
             controller: _titlecontroller,
             maxLength: 50,
             decoration: const InputDecoration(labelText: 'Title'),
           ),
+
+          // Amount + Date
           Row(
             children: [
               Expanded(
@@ -65,15 +69,20 @@ class _NewExpansesState extends State<NewExpanses> {
                         final firstDate =
                             DateTime(now.year - 1, now.month, now.day);
 
-                        final pickdata = await showDatePicker(
+                        final pickedDate = await showDatePicker(
                           context: context,
                           initialDate: now,
                           firstDate: firstDate,
                           lastDate: now,
                         );
 
-                        // 🐞 BUG 1: setState
-                        _selectedDate = pickdata;
+                        if (pickedDate == null) {
+                          return;
+                        }
+
+                        setState(() {
+                          _selectedDate = pickedDate;
+                        });
                       },
                       icon: const Icon(Icons.calendar_month),
                     ),
@@ -82,63 +91,64 @@ class _NewExpansesState extends State<NewExpanses> {
               ),
             ],
           ),
+
+          // Category + Buttons
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              DropdownButton(
+              DropdownButton<Category>(
                 value: _selectedCategory,
                 items: Category.values.map((category) {
-                  return DropdownMenuItem(
+                  return DropdownMenuItem<Category>(
                     value: category,
                     child: Text(category.name.toUpperCase()),
                   );
                 }).toList(),
-                onChanged: (newvalue) {
+                onChanged: (newValue) {
+                  if (newValue == null) return;
                   setState(() {
-                    _selectedCategory = newvalue as Category;
+                    _selectedCategory = newValue;
                   });
                 },
               ),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  final double? enteredAmount =
-                      double.tryParse(_amountcontroller.text);
 
-                  // 🐞 BUG 2: 
-                  final bool amountisvalid =
-                      enteredAmount != null && enteredAmount > 0;
+              Row(
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      final double? enteredAmount =
+                          double.tryParse(_amountcontroller.text);
 
-                  if (_titlecontroller.text.trim().isEmpty ||
-                      amountisvalid ||
-                      _selectedDate == null) {
-                    return;
-                  }
+                      final bool amountIsValid =
+                          enteredAmount != null && enteredAmount > 0;
 
-                  widget.onAddExpanses(
-                    Expansesmodel(
-                      title: _titlecontroller.text,
-                      amount: enteredAmount!,
-                      date: _selectedDate!,
-                      category: _selectedCategory,
-                    ),
-                  );
+                      if (_titlecontroller.text.trim().isEmpty ||
+                          !amountIsValid ||
+                          _selectedDate == null) {
+                        return;
+                      }
 
-                  // 🐞 BUG 3: Navigation problem
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (ctx) => const Scaffold(
-                        body: Center(child: Text("Wrong Navigation 😅")),
-                      ),
-                    ),
-                  );
-                },
-                child: const Text('Save Expanses'),
+                      widget.onAddExpanses(
+                        Expansesmodel(
+                          title: _titlecontroller.text.trim(),
+                          amount: enteredAmount,
+                          date: _selectedDate!,
+                          category: _selectedCategory,
+                        ),
+                      );
+
+                      Navigator.pop(context);
+                    },
+                    child: const Text('Save Expanses'),
+                  ),
+                ],
               ),
             ],
           ),

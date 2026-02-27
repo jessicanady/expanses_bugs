@@ -38,14 +38,17 @@ class _ExpansesState extends State<Expanses> {
       category: Category.travel,
     ),
   ];
-    // 🐞 BUG 4: Missing setState
+
+  // ✅ FIXED
   void _addExpanses(Expansesmodel expanses) {
-    _registeredExpanses.add(expanses);
+    setState(() {
+      _registeredExpanses.add(expanses);
+    });
   }
 
   void _removeExpanses(Expansesmodel expanses) {
     setState(() {
-      _registeredExpanses.remove((expanses));
+      _registeredExpanses.remove(expanses);
     });
   }
 
@@ -59,25 +62,24 @@ class _ExpansesState extends State<Expanses> {
             onPressed: () {
               showModalBottomSheet(
                 context: context,
-                builder: (_) => NewExpanses(onAddExpanses: _addExpanses),
+                builder: (_) =>
+                    NewExpanses(onAddExpanses: _addExpanses),
               );
             },
-            icon: Icon(Icons.add),
+            icon: const Icon(Icons.add),
           ),
         ],
       ),
-      body: Center(
-        child: Column(
-          children: [
-            Chart(expenses: _registeredExpanses),
-            Expanded(
-              child: ExpansesList(
-                expanses: _registeredExpanses,
-                onRemoveExpanses: _removeExpanses,
-              ),
+      body: Column(
+        children: [
+          Chart(expenses: _registeredExpanses),
+          Expanded(
+            child: ExpansesList(
+              expanses: _registeredExpanses,
+              onRemoveExpanses: _removeExpanses,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:expenses_app/Models/expanses.dart';
 import 'package:expenses_app/widgets/expanses%20list/expanses_item.dart';
 import 'package:flutter/material.dart';
+
 class ExpansesList extends StatelessWidget {
   const ExpansesList({
     super.key,
@@ -21,10 +22,14 @@ class ExpansesList extends StatelessWidget {
         key: ValueKey(expanses[index]),
         background: Container(
           color: Colors.red,
+          alignment: Alignment.centerRight,
+          padding: const EdgeInsets.only(right: 20),
+          child: const Icon(Icons.delete, color: Colors.white),
         ),
-        // 🐞 BUG: always delete first element
-        onDismissed: (direction) => onRemoveExpanses(expanses[0]),
-        child: expansesItem(expanses: expanses[index]),
+        onDismissed: (direction) {
+          onRemoveExpanses(expanses[index]);
+        },
+        child: ExpansesItem(expanses: expanses[index]),
       ),
     );
   }
